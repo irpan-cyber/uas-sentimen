@@ -45,6 +45,26 @@ LEX = {
     "pelit": -2, "overprice": -2, "ketinggalan": -1, "telat": -1, "lama": -1, "sedih": -1,
     "malah": -1, "cuma": -1, "doang": -1, "bosan": -1, "bosen": -1, "berat": -1,
     "parah": -2, "buruk": -2,
+        # ---- tambahan positif (gaul, teknis, Inggris) ----
+    "gokil": 2, "mantab": 2, "jos": 2, "josss": 2, "gacor": 2, "kinclong": 1, "elegan": 2,
+    "smooth": 2, "tangguh": 2, "andalan": 1, "terjangkau": 1, "memuaskan": 2, "memukau": 2,
+    "mengesankan": 2, "betah": 2, "adem": 1, "canggih": 2, "inovatif": 2, "unik": 1,
+    "senang": 1, "bangga": 2, "wow": 1, "greget": 1, "kilat": 1, "cepat": 1, "sip": 1,
+    "oke": 1, "mulus": 2, "love": 2, "best": 2, "good": 1, "great": 1, "nice": 1,
+    "amazing": 2, "awesome": 2, "perfect": 2, "worthy": 2, "cocok": 1, "layak": 1,
+    "sesuai": 1, "berguna": 1, "bermanfaat": 1, "lega": 1, "bersih": 1, "futuristik": 1,
+
+    # ---- tambahan negatif (gaul, teknis, Inggris) ----
+    "kentang": -2, "ngadat": -2, "hang": -2, "freeze": -2, "crash": -2, "overheat": -2,
+    "kepanasan": -2, "ngedrop": -2, "drop": -1, "bloatware": -2, "iklan": -1, "mengganggu": -2,
+    "nyebelin": -2, "ngeselin": -2, "kesel": -2, "jengkel": -2, "bete": -1, "capek": -1,
+    "malas": -1, "mubazir": -2, "gimmick": -1, "gimik": -1, "standar": -1, "biasa": -1,
+    "mengecewakan": -2, "ngecewain": -2, "ancur": -2, "hancur": -2, "payah": -2, "bapuk": -2,
+    "cupu": -1, "lebay": -1, "alay": -1, "jadul": -1, "kuno": -1, "selangit": -2,
+    "mencekik": -2, "boncos": -2, "bokek": -1, "rugi": -2, "penipu": -3, "tipu": -3,
+    "nipu": -3, "scam": -3, "hoax": -2, "retak": -2, "pecah": -2, "baret": -1,
+    "kampret": -2, "sialan": -2, "overpriced": -2, "expensive": -1, "bad": -2, "worst": -3,
+    "trash": -3, "disappointed": -2, "slow": -1, "laggy": -2, "heavy": -1, "kecewa": -2,
 }
 NEGASI = {"tidak", "bukan", "jangan", "belum", "kurang"}
 
@@ -148,14 +168,16 @@ with tabs[2]:
         if st.button("Jalankan K-Means (k = 3)"):
             d = S["clean"].copy()
             d[["pos", "neg"]] = d["bersih"].apply(lambda t: pd.Series(fitur(t)))
-            X = StandardScaler().fit_transform(d[["pos", "neg"]])
+            d["selisih"] = d["pos"] - d["neg"]
+            X = d[["selisih"]].values
             ks = list(range(2, 7))
             ine, sil = [], []
             for k in ks:
                 km = KMeans(n_clusters=k, random_state=42, n_init=10).fit(X)
                 ine.append(km.inertia_)
                 sil.append(silhouette_score(X, km.labels_))
-            d["cluster"] = KMeans(n_clusters=3, random_state=42, n_init=10).fit_predict(X)
+            d["cluster"] = KMeans(n_clusters=3, init=np.array([[-2.0], [0.0], [2.0]]),
+            n_init=1).fit_predict(X)
             d["selisih"] = d["pos"] - d["neg"]
             urut = d.groupby("cluster")["selisih"].mean().sort_values().index.tolist()
             d["label"] = d["cluster"].map({urut[0]: "Negatif", urut[1]: "Netral", urut[2]: "Positif"})
